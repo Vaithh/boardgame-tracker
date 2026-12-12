@@ -5,6 +5,7 @@ import GameFormModal from '../components/GameFormModal';
 function CollectionPage({ games, onAddGame, onUpdateGame, onDeleteGame }) {
   const [searchTerm, setSearchTerm] = useState('');
   const [playerFilter, setPlayerFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingGame, setEditingGame] = useState(null);
 
@@ -17,7 +18,10 @@ function CollectionPage({ games, onAddGame, onUpdateGame, onDeleteGame }) {
       playerFilter === 'all' ||
       (Number(playerFilter) >= game.min_pemain && Number(playerFilter) <= game.max_pemain);
 
-    return matchesSearch && matchesPlayerCount;
+    const gameStatus = game.status_koleksi || 'Dimiliki';
+    const matchesStatus = statusFilter === 'all' || gameStatus === statusFilter;
+
+    return matchesSearch && matchesPlayerCount && matchesStatus;
   });
 
   const handleOpenAdd = () => {
@@ -49,13 +53,16 @@ function CollectionPage({ games, onAddGame, onUpdateGame, onDeleteGame }) {
       <div className="page-header">
         <div>
           <h1 className="page-title">Koleksi Board Game</h1>
-          <p className="page-subtitle">Kelola daftar game, jumlah pemain, dan aturan tambahan (house rules)</p>
+          <p className="page-subtitle">
+            Kelola rak koleksi, status wishlist, rating keseruan, dan aturan tambahan
+          </p>
         </div>
         <button className="btn btn-primary" onClick={handleOpenAdd}>
           + Tambah Board Game
         </button>
       </div>
 
+      {/* Bar Pencarian, Filter Status & Filter Jumlah Pemain */}
       <div className="filter-bar">
         <input
           type="text"
@@ -64,6 +71,15 @@ function CollectionPage({ games, onAddGame, onUpdateGame, onDeleteGame }) {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
+        <select
+          className="select-control"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="all">Semua Status</option>
+          <option value="Dimiliki">✅ Dimiliki</option>
+          <option value="Wishlist">🔖 Wishlist</option>
+        </select>
         <select
           className="select-control"
           value={playerFilter}
@@ -77,6 +93,7 @@ function CollectionPage({ games, onAddGame, onUpdateGame, onDeleteGame }) {
         </select>
       </div>
 
+      {/* Daftar Kartu Koleksi */}
       {filteredGames.length === 0 ? (
         <div className="empty-state">
           Tidak ada koleksi board game yang sesuai. Klik "+ Tambah Board Game" untuk menambahkan.

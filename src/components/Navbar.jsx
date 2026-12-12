@@ -1,4 +1,4 @@
-function Navbar({ activeTab, setActiveTab, onResetData }) {
+function Navbar({ activeTab, setActiveTab, onResetData, theme, onToggleTheme }) {
   return (
     <header className="navbar">
       <div className="navbar-brand">
@@ -27,9 +27,20 @@ function Navbar({ activeTab, setActiveTab, onResetData }) {
         </button>
       </nav>
 
-      <button className="btn btn-secondary btn-sm" onClick={onResetData}>
-        Reset Data Contoh
-      </button>
+      <div className="navbar-actions">
+        <button
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={onToggleTheme}
+          title="Ganti tema gelap / terang"
+        >
+          {theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode'}
+        </button>
+
+        <button type="button" className="btn btn-secondary btn-sm" onClick={onResetData}>
+          Reset Data Contoh
+        </button>
+      </div>
     </header>
   );
 }

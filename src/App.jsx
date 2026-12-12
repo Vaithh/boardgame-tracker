@@ -5,9 +5,11 @@ import {
   saveGames,
   getSessions,
   saveSessions,
-  resetToDefaultData
+  resetToDefaultData,
+  getTheme,
+  saveTheme
 } from './utils/storage';
-import { determineWinner, calculateLeaderboard } from './utils/leaderboard';
+import { determineWinners } from './utils/leaderboard';
 import Navbar from './components/Navbar';
 import DashboardPage from './pages/DashboardPage';
 import CollectionPage from './pages/CollectionPage';
@@ -17,12 +19,22 @@ function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [games, setGames] = useState([]);
   const [sessions, setSessions] = useState([]);
+  const [theme, setTheme] = useState(() => getTheme());
 
   useEffect(() => {
     initStorage();
     setGames(getGames());
     setSessions(getSessions());
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    saveTheme(theme);
+  }, [theme]);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   // === CRUD KOLEKSI ===
   const handleAddGame = (newGameData) => {
@@ -49,22 +61,29 @@ function App() {
   };
 
   // === CRUD SESI PERMAINAN ===
-  const handleAddSession = (sessionData) => {
-    const newSession = {
+  const buildSessionWithWinners = (sessionData, id) => {
+    const winnersList =
+      sessionData.mode_pemenang === 'manual' && Array.isArray(sessionData.pemenang_list)
+        ? sessionData.pemenang_list
+        : determineWinners(sessionData.daftar_pemain);
+
+    return {
       ...sessionData,
-      id: Date.now(),
-      pemenang: determineWinner(sessionData.daftar_pemain)
+      id,
+      pemenang_list: winnersList,
+      pemenang: winnersList.join(', ')
     };
+  };
+
+  const handleAddSession = (sessionData) => {
+    const newSession = buildSessionWithWinners(sessionData, Date.now());
     const updated = [newSession, ...sessions];
     setSessions(updated);
     saveSessions(updated);
   };
 
   const handleUpdateSession = (updatedSessionData) => {
-    const recalculated = {
-      ...updatedSessionData,
-      pemenang: determineWinner(updatedSessionData.daftar_pemain)
-    };
+    const recalculated = buildSessionWithWinners(updatedSessionData, updatedSessionData.id);
     const updated = sessions.map((s) => (s.id === recalculated.id ? recalculated : s));
     setSessions(updated);
     saveSessions(updated);
@@ -76,7 +95,7 @@ function App() {
     saveSessions(updated);
   };
 
-  // === RESET DATA CONTOH ===
+  // === RESET & IMPORT BACKUP ===
   const handleResetData = () => {
     if (window.confirm('Kembalikan data koleksi dan riwayat ke data contoh awal?')) {
       resetToDefaultData();
@@ -85,7 +104,19 @@ function App() {
     }
   };
 
-  const leaderboard = calculateLeaderboard(sessions);
+  const handleImportBackup = ({ games: importedGames, sessions: importedSessions }) => {
+    setGames(importedGames);
+    saveGames(importedGames);
+    setSessions(importedSessions);
+    saveSessions(importedSessions);
+  };
+
+  // Kumpulkan daftar nama pemain unik untuk saran otomatis (<datalist>)
+  const knownPlayers = Array.from(
+    new Set(
+      sessions.flatMap((s) => s.daftar_pemain.map((p) => p.nama.trim())).filter(Boolean)
+    )
+  ).sort();
 
   return (
     <div className="app-container">
@@ -93,6 +124,8 @@ function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onResetData={handleResetData}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       <main className="main-content">
@@ -100,8 +133,8 @@ function App() {
           <DashboardPage
             games={games}
             sessions={sessions}
-            leaderboard={leaderboard}
             setActiveTab={setActiveTab}
+            onImportBackup={handleImportBackup}
           />
         )}
 
@@ -118,6 +151,7 @@ function App() {
           <SessionsPage
             games={games}
             sessions={sessions}
+            knownPlayers={knownPlayers}
             onAddSession={handleAddSession}
             onUpdateSession={handleUpdateSession}
             onDeleteSession={handleDeleteSession}

@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
+import { getSessionWinnersList } from '../utils/leaderboard';
 
-function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
+function SessionFormModal({
+  isOpen,
+  onClose,
+  onSave,
+  games,
+  editingSession,
+  knownPlayers = []
+}) {
   const today = new Date().toISOString().split('T')[0];
 
   const [boardGameId, setBoardGameId] = useState('');
@@ -9,6 +17,8 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
     { nama: '', skor: 0 },
     { nama: '', skor: 0 }
   ]);
+  const [modePemenang, setModePemenang] = useState('otomatis');
+  const [manualWinners, setManualWinners] = useState([]);
   const [catatanSesi, setCatatanSesi] = useState('');
 
   useEffect(() => {
@@ -16,6 +26,8 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
       setBoardGameId(editingSession.board_game_id);
       setTanggalMain(editingSession.tanggal_main);
       setDaftarPemain(editingSession.daftar_pemain);
+      setModePemenang(editingSession.mode_pemenang || 'otomatis');
+      setManualWinners(getSessionWinnersList(editingSession));
       setCatatanSesi(editingSession.catatan_sesi || '');
     } else {
       setBoardGameId(games.length > 0 ? games[0].id : '');
@@ -24,6 +36,8 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
         { nama: '', skor: 0 },
         { nama: '', skor: 0 }
       ]);
+      setModePemenang('otomatis');
+      setManualWinners([]);
       setCatatanSesi('');
     }
   }, [editingSession, isOpen, games]);
@@ -46,6 +60,25 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
     setDaftarPemain(daftarPemain.filter((_, idx) => idx !== index));
   };
 
+  const handleToggleManualWinner = (playerName) => {
+    const trimmed = playerName.trim();
+    const exists = manualWinners.some(
+      (w) => w.trim().toLowerCase() === trimmed.toLowerCase()
+    );
+
+    if (exists) {
+      setManualWinners(
+        manualWinners.filter((w) => w.trim().toLowerCase() !== trimmed.toLowerCase())
+      );
+    } else {
+      setManualWinners([...manualWinners, trimmed]);
+    }
+  };
+
+  const filledPlayerNames = Array.from(
+    new Set(daftarPemain.map((p) => p.nama.trim()).filter(Boolean))
+  );
+
   const handleSubmit = (e) => {
     e.preventDefault();
     const validPlayers = daftarPemain
@@ -57,11 +90,26 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
       return;
     }
 
+    let selectedManualWinners = [];
+    if (modePemenang === 'manual') {
+      const validKeys = new Set(validPlayers.map((p) => p.nama.toLowerCase()));
+      selectedManualWinners = manualWinners.filter((w) =>
+        validKeys.has(w.trim().toLowerCase())
+      );
+
+      if (selectedManualWinners.length === 0) {
+        alert('Pilih minimal 1 pemenang pada mode penentuan pemenang manual.');
+        return;
+      }
+    }
+
     const payload = {
       ...(editingSession && { id: editingSession.id }),
       board_game_id: Number(boardGameId),
       tanggal_main: tanggalMain,
       daftar_pemain: validPlayers,
+      mode_pemenang: modePemenang,
+      ...(modePemenang === 'manual' && { pemenang_list: selectedManualWinners }),
       catatan_sesi: catatanSesi.trim()
     };
 
@@ -80,6 +128,12 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
         </div>
 
         <form onSubmit={handleSubmit}>
+          <datalist id="known-players-list">
+            {knownPlayers.map((playerName) => (
+              <option key={playerName} value={playerName} />
+            ))}
+          </datalist>
+
           <div className="form-row">
             <div className="form-group">
               <label>Pilih Board Game *</label>
@@ -126,6 +180,7 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
               <div className="player-row-input" key={index}>
                 <input
                   type="text"
+                  list="known-players-list"
                   className="input-control"
                   placeholder={`Nama Pemain ${index + 1}`}
                   value={pemain.nama}
@@ -152,6 +207,45 @@ function SessionFormModal({ isOpen, onClose, onSave, games, editingSession }) {
               </div>
             ))}
           </div>
+
+          <div className="form-group">
+            <label>Mode Penentuan Pemenang</label>
+            <select
+              className="select-control"
+              value={modePemenang}
+              onChange={(e) => setModePemenang(e.target.value)}
+            >
+              <option value="otomatis">🏆 Otomatis (Skor Tertinggi — dukung skor seri)</option>
+              <option value="manual">✋ Pilih Pemenang Manual (Werewolf / Co-op)</option>
+            </select>
+          </div>
+
+          {modePemenang === 'manual' && (
+            <div className="form-group">
+              <label>Centang Pemenang Sesi Ini *</label>
+              {filledPlayerNames.length === 0 ? (
+                <p className="stat-detail">Isi nama pemain di atas terlebih dahulu.</p>
+              ) : (
+                <div className="manual-winner-box">
+                  {filledPlayerNames.map((name) => {
+                    const isChecked = manualWinners.some(
+                      (w) => w.trim().toLowerCase() === name.toLowerCase()
+                    );
+                    return (
+                      <label key={name} className="winner-checkbox-label">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleToggleManualWinner(name)}
+                        />
+                        <span>{name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="form-group">
             <label>Catatan Momen Permainan (Opsional)</label>

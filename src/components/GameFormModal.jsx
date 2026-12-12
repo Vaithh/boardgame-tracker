@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 function GameFormModal({ isOpen, onClose, onSave, editingGame }) {
   const [namaGame, setNamaGame] = useState('');
   const [kategori, setKategori] = useState('Strategy');
+  const [statusKoleksi, setStatusKoleksi] = useState('Dimiliki');
+  const [rating, setRating] = useState(5);
   const [minPemain, setMinPemain] = useState(2);
   const [maxPemain, setMaxPemain] = useState(4);
   const [catatanAturan, setCatatanAturan] = useState('');
@@ -11,12 +13,16 @@ function GameFormModal({ isOpen, onClose, onSave, editingGame }) {
     if (editingGame) {
       setNamaGame(editingGame.nama_game);
       setKategori(editingGame.kategori);
+      setStatusKoleksi(editingGame.status_koleksi || 'Dimiliki');
+      setRating(editingGame.rating || 5);
       setMinPemain(editingGame.min_pemain);
       setMaxPemain(editingGame.max_pemain);
       setCatatanAturan(editingGame.catatan_aturan || '');
     } else {
       setNamaGame('');
       setKategori('Strategy');
+      setStatusKoleksi('Dimiliki');
+      setRating(5);
       setMinPemain(2);
       setMaxPemain(4);
       setCatatanAturan('');
@@ -33,6 +39,8 @@ function GameFormModal({ isOpen, onClose, onSave, editingGame }) {
       ...(editingGame && { id: editingGame.id }),
       nama_game: namaGame.trim(),
       kategori,
+      status_koleksi: statusKoleksi,
+      rating: Number(rating),
       min_pemain: Number(minPemain),
       max_pemain: Number(maxPemain),
       catatan_aturan: catatanAturan.trim()
@@ -65,19 +73,33 @@ function GameFormModal({ isOpen, onClose, onSave, editingGame }) {
             />
           </div>
 
-          <div className="form-group">
-            <label>Kategori</label>
-            <select
-              className="select-control"
-              value={kategori}
-              onChange={(e) => setKategori(e.target.value)}
-            >
-              <option value="Strategy">Strategy</option>
-              <option value="Party Game">Party Game</option>
-              <option value="Card Game">Card Game</option>
-              <option value="Family">Family</option>
-              <option value="Cooperative">Cooperative</option>
-            </select>
+          <div className="form-row">
+            <div className="form-group">
+              <label>Kategori</label>
+              <select
+                className="select-control"
+                value={kategori}
+                onChange={(e) => setKategori(e.target.value)}
+              >
+                <option value="Strategy">Strategy</option>
+                <option value="Party Game">Party Game</option>
+                <option value="Card Game">Card Game</option>
+                <option value="Family">Family</option>
+                <option value="Cooperative">Cooperative</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Status Koleksi</label>
+              <select
+                className="select-control"
+                value={statusKoleksi}
+                onChange={(e) => setStatusKoleksi(e.target.value)}
+              >
+                <option value="Dimiliki">✅ Dimiliki</option>
+                <option value="Wishlist">🔖 Wishlist</option>
+              </select>
+            </div>
           </div>
 
           <div className="form-row">
@@ -108,11 +130,26 @@ function GameFormModal({ isOpen, onClose, onSave, editingGame }) {
           </div>
 
           <div className="form-group">
-            <label>Catatan Aturan Tambahan (Opsional)</label>
+            <label>Rating Keseruan</label>
+            <select
+              className="select-control"
+              value={rating}
+              onChange={(e) => setRating(e.target.value)}
+            >
+              <option value="5">⭐⭐⭐⭐⭐ (5/5 - Wajib Main)</option>
+              <option value="4">⭐⭐⭐⭐ (4/5 - Seru)</option>
+              <option value="3">⭐⭐⭐ (3/5 - Lumayan)</option>
+              <option value="2">⭐⭐ (2/5 - Biasa Saja)</option>
+              <option value="1">⭐ (1/5 - Kurang Cocok)</option>
+            </select>
+          </div>
+
+          <div className="form-group">
+            <label>Catatan Aturan / Info Tambahan (Opsional)</label>
             <textarea
               rows="3"
               className="textarea-control"
-              placeholder="Aturan khusus yang disepakati saat main bareng..."
+              placeholder="Aturan khusus (house rules) atau catatan wishlist..."
               value={catatanAturan}
               onChange={(e) => setCatatanAturan(e.target.value)}
             />

@@ -1,7 +1,15 @@
 import { useState } from 'react';
 import SessionFormModal from '../components/SessionFormModal';
+import { getSessionWinnersList } from '../utils/leaderboard';
 
-function SessionsPage({ games, sessions, onAddSession, onUpdateSession, onDeleteSession }) {
+function SessionsPage({
+  games,
+  sessions,
+  knownPlayers,
+  onAddSession,
+  onUpdateSession,
+  onDeleteSession
+}) {
   const [filterGameId, setFilterGameId] = useState('all');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSession, setEditingSession] = useState(null);
@@ -45,7 +53,7 @@ function SessionsPage({ games, sessions, onAddSession, onUpdateSession, onDelete
       <div className="page-header">
         <div>
           <h1 className="page-title">Riwayat Sesi Permainan</h1>
-          <p className="page-subtitle">Catat skor tiap pemain dan lihat pemenang secara otomatis</p>
+          <p className="page-subtitle">Catat skor tiap pemain, dukung skor seri, atau pilih pemenang manual</p>
         </div>
         <button className="btn btn-primary" onClick={handleOpenAdd}>
           + Catat Sesi Baru
@@ -75,43 +83,51 @@ function SessionsPage({ games, sessions, onAddSession, onUpdateSession, onDelete
         </div>
       ) : (
         <div className="sessions-list">
-          {filteredSessions.map((sesi) => (
-            <div className="session-card" key={sesi.id}>
-              <div className="session-header">
-                <div>
-                  <strong style={{ fontSize: '1.05rem' }}>{getGameName(sesi.board_game_id)}</strong>{' '}
-                  <span className="page-subtitle">• {sesi.tanggal_main}</span>
-                </div>
-                <span className="badge badge-winner">🏆 Pemenang: {sesi.pemenang}</span>
-              </div>
+          {filteredSessions.map((sesi) => {
+            const winners = getSessionWinnersList(sesi);
+            const winnerKeys = new Set(winners.map((w) => w.trim().toLowerCase()));
 
-              <div className="session-players">
-                {sesi.daftar_pemain.map((p, idx) => (
-                  <span
-                    key={idx}
-                    className={`player-chip ${
-                      p.nama.trim().toLowerCase() === sesi.pemenang.trim().toLowerCase()
-                        ? 'winner'
-                        : ''
-                    }`}
-                  >
-                    {p.nama}: <strong>{p.skor}</strong>
+            return (
+              <div className="session-card" key={sesi.id}>
+                <div className="session-header">
+                  <div>
+                    <strong style={{ fontSize: '1.05rem' }}>
+                      {getGameName(sesi.board_game_id)}
+                    </strong>{' '}
+                    <span className="page-subtitle">• {sesi.tanggal_main}</span>
+                  </div>
+                  <span className="badge badge-winner">
+                    🏆 {winners.length > 1 ? 'Pemenang Seri' : 'Pemenang'}:{' '}
+                    {winners.join(', ') || '-'}
                   </span>
-                ))}
-              </div>
+                </div>
 
-              {sesi.catatan_sesi && <p className="session-note">"{sesi.catatan_sesi}"</p>}
+                <div className="session-players">
+                  {sesi.daftar_pemain.map((p, idx) => (
+                    <span
+                      key={idx}
+                      className={`player-chip ${
+                        winnerKeys.has(p.nama.trim().toLowerCase()) ? 'winner' : ''
+                      }`}
+                    >
+                      {p.nama}: <strong>{p.skor}</strong>
+                    </span>
+                  ))}
+                </div>
 
-              <div className="game-actions">
-                <button className="btn btn-secondary btn-sm" onClick={() => handleOpenEdit(sesi)}>
-                  Edit Skor
-                </button>
-                <button className="btn btn-danger btn-sm" onClick={() => handleDelete(sesi.id)}>
-                  Hapus
-                </button>
+                {sesi.catatan_sesi && <p className="session-note">"{sesi.catatan_sesi}"</p>}
+
+                <div className="game-actions">
+                  <button className="btn btn-secondary btn-sm" onClick={() => handleOpenEdit(sesi)}>
+                    Edit Sesi
+                  </button>
+                  <button className="btn btn-danger btn-sm" onClick={() => handleDelete(sesi.id)}>
+                    Hapus
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -121,6 +137,7 @@ function SessionsPage({ games, sessions, onAddSession, onUpdateSession, onDelete
         onSave={handleSave}
         games={games}
         editingSession={editingSession}
+        knownPlayers={knownPlayers}
       />
     </div>
   );

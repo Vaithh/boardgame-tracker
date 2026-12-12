@@ -9,7 +9,7 @@ body {
   background-color: var(--bg-body);
   color: var(--text-primary);
   line-height: 1.55;
-  color-scheme: dark;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .app-container {
@@ -89,6 +89,13 @@ body {
   box-shadow: var(--shadow-sm);
 }
 
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
 /* === MAIN CONTENT & HEADER === */
 .main-content {
   width: 100%;
@@ -135,7 +142,7 @@ body {
 
 .btn-primary {
   background-color: var(--primary);
-  color: #0b1120;
+  color: var(--primary-text);
   font-weight: 700;
 }
 
@@ -152,7 +159,7 @@ body {
 }
 
 .btn-secondary:hover {
-  background-color: #26334d;
+  border-color: var(--primary-border);
 }
 
 .btn-danger {
@@ -162,7 +169,7 @@ body {
 
 .btn-danger:hover {
   background-color: var(--danger);
-  color: #0b1120;
+  color: #ffffff;
 }
 
 .btn-sm {
@@ -262,7 +269,7 @@ body {
   border-radius: var(--radius-sm);
   font-size: 0.9rem;
   font-family: inherit;
-  background-color: var(--bg-body);
+  background-color: var(--bg-input);
   color: var(--text-primary);
   transition: border-color 0.15s ease;
 }
@@ -371,7 +378,7 @@ body {
 }
 
 .leaderboard-table tbody tr:hover {
-  background-color: rgba(30, 41, 59, 0.6);
+  background-color: var(--table-hover);
 }
 
 .rank-badge {
@@ -459,7 +466,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(2, 6, 23, 0.75);
+  background-color: rgba(2, 6, 23, 0.72);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -526,4 +533,54 @@ body {
   background-color: var(--bg-card);
   border: 1px dashed var(--border-color);
   border-radius: var(--radius-md);
+}
+
+/* === FITUR TAMBAHAN (WISHLIST, RATING, BACKUP & MANUAL WINNER) === */
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.badge-wishlist {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.game-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.rating-stars {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--warning);
+  margin-top: 0.25rem;
+}
+
+.manual-winner-box {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.winner-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  font-size: 0.85rem;
+  cursor: pointer;
 }
