@@ -1,122 +1,131 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState, useEffect } from 'react';
+import {
+  initStorage,
+  getGames,
+  saveGames,
+  getSessions,
+  saveSessions,
+  resetToDefaultData
+} from './utils/storage';
+import { determineWinner, calculateLeaderboard } from './utils/leaderboard';
+import Navbar from './components/Navbar';
+import DashboardPage from './pages/DashboardPage';
+import CollectionPage from './pages/CollectionPage';
+import SessionsPage from './pages/SessionsPage';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [games, setGames] = useState([]);
+  const [sessions, setSessions] = useState([]);
+
+  useEffect(() => {
+    initStorage();
+    setGames(getGames());
+    setSessions(getSessions());
+  }, []);
+
+  // === CRUD KOLEKSI ===
+  const handleAddGame = (newGameData) => {
+    const newGame = { ...newGameData, id: Date.now() };
+    const updated = [...games, newGame];
+    setGames(updated);
+    saveGames(updated);
+  };
+
+  const handleUpdateGame = (updatedGame) => {
+    const updated = games.map((g) => (g.id === updatedGame.id ? updatedGame : g));
+    setGames(updated);
+    saveGames(updated);
+  };
+
+  const handleDeleteGame = (gameId) => {
+    const updatedGames = games.filter((g) => g.id !== gameId);
+    const updatedSessions = sessions.filter((s) => s.board_game_id !== gameId);
+
+    setGames(updatedGames);
+    saveGames(updatedGames);
+    setSessions(updatedSessions);
+    saveSessions(updatedSessions);
+  };
+
+  // === CRUD SESI PERMAINAN ===
+  const handleAddSession = (sessionData) => {
+    const newSession = {
+      ...sessionData,
+      id: Date.now(),
+      pemenang: determineWinner(sessionData.daftar_pemain)
+    };
+    const updated = [newSession, ...sessions];
+    setSessions(updated);
+    saveSessions(updated);
+  };
+
+  const handleUpdateSession = (updatedSessionData) => {
+    const recalculated = {
+      ...updatedSessionData,
+      pemenang: determineWinner(updatedSessionData.daftar_pemain)
+    };
+    const updated = sessions.map((s) => (s.id === recalculated.id ? recalculated : s));
+    setSessions(updated);
+    saveSessions(updated);
+  };
+
+  const handleDeleteSession = (sessionId) => {
+    const updated = sessions.filter((s) => s.id !== sessionId);
+    setSessions(updated);
+    saveSessions(updated);
+  };
+
+  // === RESET DATA CONTOH ===
+  const handleResetData = () => {
+    if (window.confirm('Kembalikan data koleksi dan riwayat ke data contoh awal?')) {
+      resetToDefaultData();
+      setGames(getGames());
+      setSessions(getSessions());
+    }
+  };
+
+  const leaderboard = calculateLeaderboard(sessions);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app-container">
+      <Navbar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        onResetData={handleResetData}
+      />
 
-      <div className="ticks"></div>
+      <main className="main-content">
+        {activeTab === 'dashboard' && (
+          <DashboardPage
+            games={games}
+            sessions={sessions}
+            leaderboard={leaderboard}
+            setActiveTab={setActiveTab}
+          />
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {activeTab === 'collection' && (
+          <CollectionPage
+            games={games}
+            onAddGame={handleAddGame}
+            onUpdateGame={handleUpdateGame}
+            onDeleteGame={handleDeleteGame}
+          />
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {activeTab === 'sessions' && (
+          <SessionsPage
+            games={games}
+            sessions={sessions}
+            onAddSession={handleAddSession}
+            onUpdateSession={handleUpdateSession}
+            onDeleteSession={handleDeleteSession}
+          />
+        )}
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;

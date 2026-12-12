@@ -1,16 +1,14 @@
-# React + Vite
+# BoardGame Tracker
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplikasi web berbasis **ReactJS** dan **Local Storage** untuk mencatat koleksi *board game*, riwayat sesi permainan, serta menghitung klasemen *leaderboard* pemain secara otomatis.
 
-Currently, two official plugins are available:
+## Fitur Utama
+- **Dashboard & Leaderboard Otomatis:** Menghitung total main, total menang, dan *win rate* pemain secara *real-time*.
+- **CRUD Koleksi Board Game:** Tambah, cari/filter berdasarkan jumlah pemain, edit detail/aturan (*house rules*), dan hapus koleksi game.
+- **CRUD Sesi Permainan:** Pencatatan skor dengan input baris pemain dinamis serta penentuan pemenang otomatis.
+- **Client-Side Persistence:** Penyimpanan data menggunakan `localStorage` browser dilengkapi fitur reset data contoh.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Cara Menjalankan Proyek
+1. Clone repositori ini:
+   ```bash
+   git clone [https://github.com/Vaithh/boardgame-tracker.git](https://github.com/Vaithh/boardgame-tracker.git)
