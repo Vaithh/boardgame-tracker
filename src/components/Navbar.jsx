@@ -1,7 +1,10 @@
 function Navbar({ activeTab, setActiveTab, onResetData }) {
   return (
     <header className="navbar">
-      <div className="navbar-brand">🎲 BoardGame Tracker</div>
+      <div className="navbar-brand">
+        <span className="brand-icon">🎲</span>
+        <span>BoardGame Tracker</span>
+      </div>
 
       <nav className="navbar-links">
         <button
